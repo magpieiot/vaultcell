@@ -35,6 +35,8 @@ struct EditPasswordView: View {
     @State private var isOAuthDeleteModeActive = false
     /// 是否显示 OAuth Provider 选择 sheet
     @State private var showingOAuthProviderPicker = false
+    /// OAuth 来源搜索词：为空时只列身份型条目，非空时跨全库搜索
+    @State private var oauthSearchText = ""
     /// 外部焦点：用于将焦点设置到 Email AdvancedTextField
     @FocusState private var isEmailFocused: Bool
     /// 最近使用的邮箱和号码历史列表（从 UserDefaults 读取，供下拉补全）
@@ -141,6 +143,10 @@ struct EditPasswordView: View {
         }
         .sheet(isPresented: $showingOAuthProviderPicker) {
             oauthProviderPickerSheet
+        }
+        .onChange(of: showingOAuthProviderPicker) { _, isPresented in
+            // 关闭 OAuth 来源选择 sheet 后清空搜索词，下次打开回到默认列表
+            if !isPresented { oauthSearchText = "" }
         }
         .toast($currentToast)
         .onAppear {
@@ -301,9 +307,7 @@ struct EditPasswordView: View {
 
                             Spacer()
 
-                            Image(formModel.oAuthProvider?.provider ?? "")
-                                .resizable()
-                                .frame(width: 24, height: 24)
+                            OAuthSourceIcon(provider: formModel.oAuthProvider?.provider, size: 24)
 
                             Image(systemName: "chevron.right")
                                 .foregroundColor(.secondary)
@@ -737,58 +741,71 @@ struct EditPasswordView: View {
         formModel.oAuthProvider = nil
     }
 
-    /// 潜在的 OAuth Provider 条目
-    /// 从密码库中筛选出 siteName 命中已知 OAuth Provider 列表的条目（与 AddPasswordDetailView 逻辑一致）
-    /// 并排除当前已选中的绑定（providerID 即来源条目的 id）
-    private var oauthRelatedEntries: [PasswordEntry] {
-        let normalizedProviders = oauthProviders.map {
-            $0.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
-        }
-        return viewModel.passwordEntriesForAudit.filter { entry in
-            guard entry.id != formModel.oAuthProvider?.providerID else { return false }
-            return normalizedProviders.contains(
-                entry.siteName.lowercased().trimmingCharacters(in: .whitespacesAndNewlines))
-        }
+    /// OAuth 来源候选（候选分层见 `OAuthSourceCandidates`，与新增页同一套逻辑）
+    /// 搜索词为空只列「登录身份条目」，非空时跨全库匹配
+    /// 当前已选中的绑定（providerID 即来源条目的 id）始终排除
+    private var oauthCandidates: OAuthSourceCandidates.Result {
+        OAuthSourceCandidates.resolve(
+            in: viewModel.passwordEntriesForAudit,
+            query: oauthSearchText,
+            excluding: formModel.oAuthProvider?.providerID
+        )
     }
 
-    /// OAuth Provider 选择 sheet
-    /// 列出所有潜在的 OAuth Provider 条目，点击其中一个即设置为当前 OAuth 绑定并关闭 sheet
+    /// OAuth 来源选择 sheet
+    /// 列出来源候选，点击其中一个即设置为当前 OAuth 绑定并关闭 sheet
     private var oauthProviderPickerSheet: some View {
         NavigationStack {
             List {
-                if oauthRelatedEntries.isEmpty {
-                    Text("No OAuth-related accounts found.")
+                let candidates = oauthCandidates
+                let isSearching = !oauthSearchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+
+                if candidates.shown.isEmpty {
+                    if isSearching {
+                        Text("No Results Found")
+                            .foregroundColor(.secondary)
+                    } else {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("No sign-in accounts yet")
+                            Text("Search your other entries to link one as the sign-in source.")
+                                .font(.footnote)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                } else if candidates.hiddenCount > 0 {
+                    Text(candidates.hiddenCount == 1
+                        ? "1 more match. Keep typing to narrow down."
+                        : "\(candidates.hiddenCount) more matches. Keep typing to narrow down.")
+                        .font(.footnote)
                         .foregroundColor(.secondary)
-                } else {
-                    ForEach(oauthRelatedEntries) { entry in
-                        Button {
-                            formModel.oAuthProvider = OAuthProviderConfig(
-                                providerID: entry.id,
-                                provider: entry.siteName,
-                                boundValue: entry.username
-                            )
-                            showingOAuthProviderPicker = false
-                        } label: {
-                            HStack(spacing: 12) {
-                                Image(entry.siteName)
-                                    .resizable()
-                                    .aspectRatio(contentMode: .fit)
-                                    .frame(width: 32, height: 32)
+                }
 
-                                Text(entry.siteName)
-                                    .font(.body)
+                ForEach(candidates.shown) { entry in
+                    Button {
+                        formModel.oAuthProvider = OAuthProviderConfig(
+                            providerID: entry.id,
+                            provider: entry.siteName,
+                            boundValue: entry.username
+                        )
+                        showingOAuthProviderPicker = false
+                    } label: {
+                        HStack(spacing: 12) {
+                            OAuthSourceIcon(provider: entry.siteName, siteURL: entry.siteURL, size: 32)
 
-                                Spacer()
+                            Text(entry.siteName)
+                                .font(.body)
 
-                                Text(entry.username)
-                                    .font(.subheadline)
-                                    .foregroundColor(.secondary)
-                            }
+                            Spacer()
+
+                            Text(entry.username)
+                                .font(.subheadline)
+                                .foregroundColor(.secondary)
                         }
                     }
                 }
             }
-            .navigationTitle("Choose OAuth Provider")
+            .searchable(text: $oauthSearchText, prompt: "Search all entries")
+            .navigationTitle("Choose sign-in account")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -908,9 +925,15 @@ struct EditPasswordView: View {
         }
     }
 
-    /// 软删除：将当前条目移入回收站（保留 30 天），成功后关闭编辑页
+    /// 软删除：将当前条目移入回收站（保留 30 天），仅在成功时关闭编辑页
     private func softDelete() async {
-        await viewModel.deletePasswordItem(entry)
+        let deleted = await viewModel.deletePasswordItem(entry)
+        guard deleted else {
+            currentToast = ToastItem(
+                message: viewModel.errorMessage ?? "Unable to move this item to Trash.",
+                style: .error)
+            return
+        }
         await MainActor.run { dismiss() }
     }
 

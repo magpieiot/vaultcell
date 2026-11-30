@@ -1428,6 +1428,52 @@
         }
       }
     },
+    "%lld more matches. Keep typing to narrow down." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld weitere Treffer. Tippe weiter, um die Suche einzugrenzen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld more matches. Keep typing to narrow down."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld coincidencias más. Sigue escribiendo para acotar la búsqueda."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld résultats supplémentaires. Continuez à saisir pour affiner."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほか%lld件が一致しました。入力を続けて絞り込んでください。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё совпадений: %lld. Продолжайте вводить, чтобы сузить поиск."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还有 %lld 条匹配，继续输入以缩小范围。"
+          }
+        }
+      }
+    },
     "%lld of %lld checks passed." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1705,6 +1751,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 分钟"
+          }
+        }
+      }
+    },
+    "1 more match. Keep typing to narrow down." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 weiterer Treffer. Tippe weiter, um die Suche einzugrenzen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 more match. Keep typing to narrow down."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 coincidencia más. Sigue escribiendo para acotar la búsqueda."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 résultat supplémentaire. Continuez à saisir pour affiner."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほか1件が一致しました。入力を続けて絞り込んでください。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё 1 совпадение. Продолжайте вводить, чтобы сузить поиск."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还有 1 条匹配，继续输入以缩小范围。"
           }
         }
       }
@@ -6193,48 +6285,48 @@
         }
       }
     },
-    "Choose OAuth Provider" : {
+    "Choose sign-in account" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OAuth-Anbieter auswählen"
+            "value" : "Anmeldekonto wählen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose OAuth Provider"
+            "value" : "Choose sign-in account"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elegir proveedor OAuth"
+            "value" : "Elegir cuenta de acceso"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisir un fournisseur OAuth"
+            "value" : "Choisir un compte de connexion"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OAuthプロバイダーを選択"
+            "value" : "ログインに使うアカウントを選択"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите поставщика OAuth"
+            "value" : "Выберите учётную запись для входа"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "选择 OAuth 提供商"
+            "value" : "选择登录账号"
           }
         }
       }
@@ -10476,6 +10568,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请输入手机号或邮箱地址。"
+          }
+        }
+      }
+    },
+    "Enter a title above to choose a sign-in account." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib oben einen Titel ein, um ein Anmeldekonto zu wählen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a title above to choose a sign-in account."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe un título arriba para elegir una cuenta de acceso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez un titre ci-dessus pour choisir un compte de connexion."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上の欄にタイトルを入力すると、ログインアカウントを選べます。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите название выше, чтобы выбрать учётную запись для входа."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先在上方填写标题，才能选择登录账号。"
           }
         }
       }
@@ -15697,6 +15835,52 @@
         }
       }
     },
+    "Moved to the Trash · kept for 30 days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den Papierkorb verschoben · 30 Tage aufbewahrt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moved to the Trash · kept for 30 days"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movido a la papelera · conservado durante 30 días"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacé dans la corbeille · conservé pendant 30 jours"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゴミ箱に移動しました · 30 日間保持されます"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перемещено в корзину · хранится 30 дней"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移至废纸篓 · 保留 30 天"
+          }
+        }
+      }
+    },
     "Name" : {
       "localizations" : {
         "de" : {
@@ -16618,52 +16802,6 @@
         }
       }
     },
-    "No OAuth-related accounts found." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keine OAuth-bezogenen Konten gefunden."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No OAuth-related accounts found."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se encontraron cuentas relacionadas con OAuth."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun compte lié à OAuth trouvé."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "OAuth関連のアカウントが見つかりません。"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Аккаунты, связанные с OAuth, не найдены."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未找到与 OAuth 相关的账户。"
-          }
-        }
-      }
-    },
     "No password is shared by three or more accounts. Turn off the filter to see every shared password." : {
       "localizations" : {
         "de" : {
@@ -17074,6 +17212,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暂无安全笔记"
+          }
+        }
+      }
+    },
+    "No sign-in accounts yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Anmeldekonten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No sign-in accounts yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay cuentas de acceso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun compte de connexion pour l’instant"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログインアカウントがまだありません"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учётных записей для входа пока нет"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有登录账号"
           }
         }
       }
@@ -23721,6 +23905,52 @@
         }
       }
     },
+    "Search all entries" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Einträge durchsuchen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search all entries"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar en todas las entradas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher dans toutes les entrées"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての項目を検索"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск по всем записям"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索全部条目"
+          }
+        }
+      }
+    },
     "Search History" : {
       "localizations" : {
         "de" : {
@@ -23809,6 +24039,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜索密码、PIN 码、银行卡…"
+          }
+        }
+      }
+    },
+    "Search your other entries to link one as the sign-in source." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durchsuche deine anderen Einträge und verknüpfe einen davon als Anmeldequelle."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search your other entries to link one as the sign-in source."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca en tus otras entradas y enlaza una como origen de acceso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherchez dans vos autres entrées pour en lier une comme source de connexion."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかの項目を検索し、いずれかをログイン元としてリンクしてください。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Найдите нужную запись среди остальных записей и свяжите её как источник входа."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索其他条目，将其关联为登录来源。"
           }
         }
       }

@@ -35,6 +35,8 @@ struct AddPasswordTitleView: View {
     @State private var oauth: OAuthProviderConfig = .init()
     // 点击 OAuth 条目后跳转更多详情页
     @State private var showNextPage = false
+    // OAuth 来源搜索词：为空时只列身份型条目，非空时跨全库搜索
+    @State private var oauthSearchText = ""
 
     @Environment(\.dismiss) private var dismiss
 
@@ -68,8 +70,8 @@ struct AddPasswordTitleView: View {
             */
 
             /// OAuth 相关条目
+            /// Title 为空时各行灰显并在 Section 底部提示；禁用与点击跳转在 oauthInfoSection 内逐行处理
             oauthInfoSection
-                .disabled(isTitleEmpty)
         }
         .overlay(alignment: .bottom) {
             // 建议模式覆盖层：自带输入框 + 全屏建议列表，铺满键盘上方，最大化列表空间
@@ -309,48 +311,113 @@ struct AddPasswordTitleView: View {
         }
     }
 
-    /// OAuth 相关密码条目（自 AddPasswordDetailView 合并）
-    /// 包含所有与当前 OAuth 提供程序相关的密码条目
-    /// 每个条目包含图标、用户名和选择按钮
+    /// OAuth 来源选择（候选分层见 `OAuthSourceCandidates`）
+    /// - 搜索词为空：只列「登录身份条目」，少量可扫读
+    /// - 搜索词非空：跨全库匹配，覆盖自定义来源（公司 SSO、自托管 Keycloak 等）
+    /// 每个条目包含图标、账号和选择按钮
+    /// - Title 为空：只显示一行提示（点击弹 toast），不展示会诱导点击的灰色账号列表
     private var oauthInfoSection: some View {
-        Section("Or OAuth") {
-            ForEach(oauthRelatedEntries) { entry in
-                HStack(alignment: .center) {
-                    Image(entry.siteName)
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .frame(width: 32, height: 32)
-                    Text(entry.username)
-                    Spacer()
-                    Button {
-                        oauth.providerID = entry.id
-                        oauth.provider = entry.siteName
-                        oauth.boundValue = entry.username
-                        formModel.oAuthProvider = oauth
-                        // 若用户名尚未填写，自动用 OAuth 绑定的账号回填
-                        if formModel.username.isEmpty {
-                            formModel.username = entry.username
+        Section {
+            if isTitleEmpty {
+                Button {
+                    toastCenter.toast = ToastItem(
+                        message: AppLocale.string("Enter a title above to choose a sign-in account."),
+                        style: .info,
+                        duration: 2.5
+                    )
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "info.circle")
+                            .foregroundStyle(.secondary)
+                        Text("Enter a title above to choose a sign-in account.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.leading)
+                    }
+                }
+                .buttonStyle(.plain)
+            } else {
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(.secondary)
+                    TextField("Search all entries", text: $oauthSearchText)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+                }
+
+                let candidates = oauthCandidates
+                let isSearching = !oauthSearchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+
+                if candidates.shown.isEmpty {
+                    if isSearching {
+                        Text("No Results Found")
+                            .foregroundColor(.secondary)
+                    } else {
+                        oauthEmptyHint
+                    }
+                } else if candidates.hiddenCount > 0 {
+                    oauthTruncationHint(count: candidates.hiddenCount)
+                }
+
+                ForEach(candidates.shown) { entry in
+                    HStack(alignment: .center) {
+                        OAuthSourceIcon(provider: entry.siteName, siteURL: entry.siteURL, size: 32)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(entry.username)
+                            Text(entry.siteName)
+                                .font(.caption)
+                                .foregroundColor(.secondary)
                         }
-                        showNextPage = true
-                    } label: {
-                        Image(systemName: "chevron.right")
-                            .font(.title3)
-                            .foregroundColor(.blue)
+                        Spacer()
+                        Button {
+                            oauth.providerID = entry.id
+                            oauth.provider = entry.siteName
+                            oauth.boundValue = entry.username
+                            formModel.oAuthProvider = oauth
+                            // 若用户名尚未填写，自动用 OAuth 绑定的账号回填
+                            if formModel.username.isEmpty {
+                                formModel.username = entry.username
+                            }
+                            showNextPage = true
+                        } label: {
+                            Image(systemName: "chevron.right")
+                                .font(.title3)
+                                .foregroundColor(.blue)
+                        }
                     }
                 }
             }
+        } header: {
+            Text("Or OAuth")
         }
     }
 
-    /// OAuth 相关条目：筛选出与已知 OAuth 提供程序同名的已保存密码条目
-    private var oauthRelatedEntries: [PasswordEntry] {
-        let normalizedProviders = oauthProviders.map {
-            $0.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+    /// OAuth 来源候选：按搜索词分层；已选的来源条目自身不参与候选
+    private var oauthCandidates: OAuthSourceCandidates.Result {
+        OAuthSourceCandidates.resolve(
+            in: viewModel.passwordEntriesForAudit,
+            query: oauthSearchText,
+            excluding: formModel.oAuthProvider?.providerID
+        )
+    }
+
+    /// 默认层为空时的引导：库内还没有登录身份条目，提示去搜索其他条目
+    private var oauthEmptyHint: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("No sign-in accounts yet")
+            Text("Search your other entries to link one as the sign-in source.")
+                .font(.footnote)
+                .foregroundColor(.secondary)
         }
-        return viewModel.passwordEntriesForAudit.filter { entry in
-            normalizedProviders.contains(
-                entry.siteName.lowercased().trimmingCharacters(in: .whitespacesAndNewlines))
-        }
+    }
+
+    /// 搜索结果超过上限时的截断提示
+    private func oauthTruncationHint(count: Int) -> some View {
+        Text(count == 1
+            ? "1 more match. Keep typing to narrow down."
+            : "\(count) more matches. Keep typing to narrow down.")
+            .font(.footnote)
+            .foregroundColor(.secondary)
     }
 
     /// 建议模式覆盖层：自带 Title 输入框 + 全屏建议列表

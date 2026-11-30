@@ -53,8 +53,10 @@ struct VaultListView: View {
 
     @State private var showingLoadError = false
 
-    /// 是否允许左滑条目显示 Delete 按钮（在设置中切换）
-    @AppStorage(VaultKey.allowSwipeDeleteInVaultList) private var allowSwipeDeleteInVaultList = true
+    #if DEBUG
+        /// 仅 Debug 包：允许左滑条目显示 Delete 按钮（在设置中切换）
+        @AppStorage(VaultKey.allowSwipeDeleteInVaultList) private var allowSwipeDeleteInVaultList = true
+    #endif
 
     @EnvironmentObject var viewModel: VaultListViewModel
 
@@ -181,6 +183,7 @@ struct VaultListView: View {
                             }
                             .tint(item.isFavorite ? .secondary : .yellow)
 
+                            #if DEBUG
                             if allowSwipeDeleteInVaultList {
                                 Button(role: .destructive) {
                                     Task { await viewModel.deleteItem(item) }
@@ -188,6 +191,7 @@ struct VaultListView: View {
                                     Label("Delete", systemImage: "trash")
                                 }
                             }
+                            #endif
                         }
                     }
                 }

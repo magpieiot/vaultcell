@@ -176,6 +176,7 @@
 		CB6614531B5719B4A1ECC4DD /* PincodeRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DBCA1603541BCA3B1292DCE /* PincodeRepository.swift */; };
 		CB7DD1D207FA4C87281A67E6 /* CategoryRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAF08F92DCD56A2DBC5C0B88 /* CategoryRepository.swift */; };
 		CB8A88BDF74EE0BD37E4C7AB /* VaultItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEFC2DDC96E7657DA12EA8AB /* VaultItem.swift */; };
+		CBCA4BEE80A0D8875092AF9A /* OAuthSourceCandidates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 861A9DB5EDA72A42250AD87C /* OAuthSourceCandidates.swift */; };
 		CC15B9D9B5BE028BA036D423 /* AppLocale.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8BDFCCA3132D097EFEF9437 /* AppLocale.swift */; };
 		CD904E984FAEF948581AEBB9 /* AutoFillCredentialIdentityFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19938D187F83B709C9606FC8 /* AutoFillCredentialIdentityFactory.swift */; };
 		CEA4E2E6E0D568FDB2F0E044 /* TwoFactorConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87952A2483ED15E3EBB63E49 /* TwoFactorConfig.swift */; };
@@ -347,6 +348,7 @@
 		83B619B34E9DDBC09E8B6789 /* PrivacyOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyOverlayView.swift; sourceTree = "<group>"; };
 		846E707E9B6FE9A21B1D1329 /* CloudVaultKeyMaterial.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudVaultKeyMaterial.swift; sourceTree = "<group>"; };
 		85FC17A0639B58D5BB9D44CA /* PasswordVaultService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordVaultService.swift; sourceTree = "<group>"; };
+		861A9DB5EDA72A42250AD87C /* OAuthSourceCandidates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OAuthSourceCandidates.swift; sourceTree = "<group>"; };
 		870314BA8D6563751E8E6BE0 /* TagChipView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagChipView.swift; sourceTree = "<group>"; };
 		870FCA6D987867C06177B08E /* ToolsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolsView.swift; sourceTree = "<group>"; };
 		87952A2483ED15E3EBB63E49 /* TwoFactorConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwoFactorConfig.swift; sourceTree = "<group>"; };
@@ -930,6 +932,7 @@
 				25EC0C7258820E9CD44C74F9 /* AddPasswordMoreDetailView.swift */,
 				8F243442BA7E2CD2F0E7405C /* AddPasswordTitleView.swift */,
 				26027304D8FD5C992ED77697 /* EditPasswordView.swift */,
+				861A9DB5EDA72A42250AD87C /* OAuthSourceCandidates.swift */,
 				AF2C0796FC7A2566CD30675D /* PasswordDetailView.swift */,
 				BDD4DCF78F1EA4211BF1E01C /* PasswordGeneratorSheet.swift */,
 				709E990D3E1A5B12D15691C6 /* SecurityIssueEntriesView.swift */,
@@ -1223,6 +1226,7 @@
 				AA1D8D6857C01B8780D2A2CB /* NetworkReachability.swift in Sources */,
 				2CA7B72CB71F4202C07DFA89 /* NotesSectionView.swift in Sources */,
 				0E9A5F577ED49C11342E8141 /* OAuthProviderConfig.swift in Sources */,
+				CBCA4BEE80A0D8875092AF9A /* OAuthSourceCandidates.swift in Sources */,
 				B4AE04FCCA9937F18F791EA9 /* OnboardingView.swift in Sources */,
 				A6E518DC6C0E1D90DA5CEB6B /* PBKDF2.swift in Sources */,
 				F4E53F73C95B4CE1AB374706 /* PasswordCategory.swift in Sources */,
@@ -1422,7 +1426,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = VaultCell/VaultCell.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 2647;
+				CURRENT_PROJECT_VERSION = 2648;
 				ICLOUD_CONTAINER_ID = iCloud.com.magpie.vaultcell;
 				INFOPLIST_FILE = VaultCell/Resources/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
@@ -1556,7 +1560,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = VaultCell/VaultCell.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 2647;
+				CURRENT_PROJECT_VERSION = 2648;
 				ICLOUD_CONTAINER_ID = iCloud.com.magpie.vaultcell;
 				INFOPLIST_FILE = VaultCell/Resources/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";

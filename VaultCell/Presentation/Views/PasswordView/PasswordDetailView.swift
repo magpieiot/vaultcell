@@ -33,6 +33,8 @@ struct PasswordDetailView: View {
     @State private var showingOAuthInfo = false
     /// 是否展示安全问题
     @State private var showSecurityIssues = false
+    /// 条目移入回收站后自行退出详情页（覆盖不经 selectedDestination 的入口）
+    @Environment(\.dismiss) private var dismiss
 
     /// 初始化：接收条目的初始快照
     init(entry: PasswordEntry, viewModel: VaultListViewModel, audit: VaultSecurityAudit) {
@@ -132,6 +134,11 @@ struct PasswordDetailView: View {
         // 编辑页保存后（updatePasswordItem 更新了 items），把本地 entry 刷新为最新数据
         .onChange(of: viewModel.items) { _, _ in
             refreshEntryFromItems()
+        }
+        // 条目已移入回收站：自行退出详情页，覆盖不经 selectedDestination 的入口
+        .onChange(of: viewModel.deletedItemIDs) { _, ids in
+            guard ids.contains(entry.id) else { return }
+            dismiss()
         }
     }
 
@@ -258,7 +265,7 @@ struct PasswordDetailView: View {
                 title: AppLocale.string("OAuth"),
                 value: entry.oAuthProvider?.boundValue ?? AppLocale.string("None"),
                 leadingIcon: "Custom.Oauth",
-                trailingIcon: entry.oAuthProvider?.provider ?? "Custom.Oauth",
+                trailingIcon: OAuthSourceIcon.assetName(for: entry.oAuthProvider?.provider),
                 onTap: {
                     showingOAuthInfo = true
                 })

@@ -22,6 +22,8 @@ final class VaultListViewModel: ObservableObject {
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
     @Published var selectedDestination: VaultDestination?
+    /// 已移入回收站的条目 id。详情页据此自行退出，覆盖不经 selectedDestination 的入口
+    @Published var deletedItemIDs: Set<UUID> = []
 
     /// 是否正在呈现"新增条目"全屏流程（由 MainTabView 的 fullScreenCover 绑定）
     @Published var isPresentingAddFlow: Bool = false
@@ -120,6 +122,8 @@ final class VaultListViewModel: ObservableObject {
     func restoreTrashed(_ item: VaultItem) async throws {
         do {
             try await vaultListService.restore(item)
+            // 恢复后清除失效标记，避免条目重新打开时详情页误判为已删除
+            deletedItemIDs.remove(item.id)
             // 恢复成功后同步刷新主列表，确保条目回到 vault list（与 delete/toggleFavorite 保持一致的同步模式）
             await loadItems()
         } catch {
@@ -156,14 +160,28 @@ final class VaultListViewModel: ObservableObject {
         isLoading = false
     }
 
-    func deleteItem(_ item: VaultItem) async {
+    /// 返回是否删除成功：调用方据此决定是否关闭页面，避免失败时误关 UI
+    @discardableResult
+    func deleteItem(_ item: VaultItem) async -> Bool {
         do {
             try await vaultListService.delete(item)
             items.removeAll { $0.id == item.id && $0.type == item.type }
+            deletedItemIDs.insert(item.id)
             selectedDestination = nil
+            postTrashToast()
+            return true
         } catch {
             errorMessage = error.localizedDescription
+            return false
         }
+    }
+
+    /// 删除反馈：提示条目已移入回收站，保留 30 天
+    private func postTrashToast() {
+        ToastCenter.shared.toast = ToastItem(
+            message: AppLocale.string("Moved to the Trash · kept for 30 days"),
+            style: .success,
+            duration: 3.0)
     }
 
     func toggleFavorite(_ item: VaultItem) async {
@@ -205,17 +223,20 @@ final class VaultListViewModel: ObservableObject {
     }
 
     // 软删除密码条目
-    func deletePasswordItem(_ entry: PasswordEntry) async {
+    @discardableResult
+    func deletePasswordItem(_ entry: PasswordEntry) async -> Bool {
         await deleteItem(.password(entry))
     }
 
     // 软删除PIN码条目
-    func deletePincodeItem(_ entry: PincodeEntry) async {
+    @discardableResult
+    func deletePincodeItem(_ entry: PincodeEntry) async -> Bool {
         await deleteItem(.pincode(entry))
     }
 
     // 软删除银行卡条目
-    func deleteBankcardItem(_ entry: BankcardEntry) async {
+    @discardableResult
+    func deleteBankcardItem(_ entry: BankcardEntry) async -> Bool {
         await deleteItem(.bankcard(entry))
     }
 

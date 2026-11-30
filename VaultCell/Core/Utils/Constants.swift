@@ -200,6 +200,11 @@ let famousApps: [AppTitle] = [
         categoryID: PasswordCategory.systemDefaults[5].id),
 ]
 
+/// OAuth 来源的「推荐置顶名单」
+///
+/// 只用于给来源候选排序（命中的条目排在默认列表最前），**不是准入白名单**：
+/// 来源候选的分层逻辑见 `OAuthSourceCandidates`，库里任意条目都能通过搜索被选作来源。
+/// 名单同时兼容目录未收录 / 未标记 oauth 的名字（如 X、Yelp）。
 let oauthProviders: [String] = [
     "Amazon",
     "Apple",
