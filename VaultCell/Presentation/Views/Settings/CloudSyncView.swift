@@ -57,6 +57,12 @@ struct CloudSyncView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 6)
 
+                Text("Storage estimate covers VaultCell records only and excludes CloudKit overhead.")
+                    .font(.system(size: 13))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 6)
+
                 backupSection
             }
             .padding(.horizontal, 20)
@@ -73,6 +79,9 @@ struct CloudSyncView: View {
         }
         // 二级页面隐藏底部浮动 TabBar
         .preference(key: TabBarVisibilityKey.self, value: true)
+        .task(id: appState.isCloudSyncEnabled) {
+            await appState.refreshCloudStorageUsage()
+        }
     }
 
     private var backButton: some View {
@@ -145,6 +154,12 @@ struct CloudSyncView: View {
             statusRow(title: "Import", value: transferStatus)
             rowDivider
             statusRow(title: "Export", value: transferStatus)
+            rowDivider
+            storageRow
+            if let message = appState.cloudStorageUsageError {
+                rowDivider
+                storageErrorRow(message: message)
+            }
         }
         .background(cardColor)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -200,6 +215,91 @@ struct CloudSyncView: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 17)
+    }
+
+    /// 只读查询 VaultCell 自己写入 iCloud 的记录，不与同步引擎的回执混用。
+    private var storageRow: some View {
+        HStack(spacing: 12) {
+            Text("iCloud Storage")
+                .font(.system(size: 17))
+            Spacer(minLength: 0)
+            if appState.isMeasuringCloudStorage {
+                ProgressView()
+                    .controlSize(.small)
+            }
+            Text(storageUsageText)
+                .font(.system(size: 16))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.trailing)
+            if appState.isCloudSyncEnabled {
+                Button {
+                    Task { await appState.refreshCloudStorageUsage() }
+                } label: {
+                    Image(systemName: "arrow.triangle.2.circlepath")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Color.primaryBrandColor)
+                }
+                .buttonStyle(.plain)
+                .disabled(appState.isMeasuringCloudStorage)
+                .accessibilityLabel(Text("Refresh iCloud storage usage"))
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 17)
+    }
+
+    /// 查询失败时展示真实原因，避免只看到笼统的“Unavailable”。
+    private func storageErrorRow(message: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(message)
+                .font(.system(size: 13))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            Button {
+                Task { await appState.refreshCloudStorageUsage() }
+            } label: {
+                Text("Retry")
+                    .font(.system(size: 13, weight: .semibold))
+            }
+            .buttonStyle(.plain)
+            .disabled(appState.isMeasuringCloudStorage)
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+    }
+
+    private var storageUsageText: String {
+        guard appState.isCloudSyncEnabled else {
+            return AppLocale.string("Enable iCloud sync to view usage")
+        }
+        if appState.isMeasuringCloudStorage {
+            return AppLocale.string("Calculating...")
+        }
+        if appState.cloudStorageUsageError != nil {
+            return AppLocale.string("Unavailable")
+        }
+        guard let usage = appState.cloudStorageUsage else {
+            return AppLocale.string("Not started")
+        }
+
+        let formatter = MeasurementFormatter()
+        formatter.locale = Locale(identifier: AppLanguage.current.bcp47 ?? Locale.current.identifier)
+        formatter.unitOptions = .providedUnit
+        formatter.numberFormatter.maximumFractionDigits = usage.totalBytes < 1_000 ? 0 : 1
+
+        let measurement: Measurement<UnitInformationStorage>
+        switch usage.totalBytes {
+        case ..<1_000:
+            measurement = Measurement(value: Double(usage.totalBytes), unit: .bytes)
+        case ..<1_000_000:
+            measurement = Measurement(value: Double(usage.totalBytes) / 1_000, unit: .kilobytes)
+        case ..<1_000_000_000:
+            measurement = Measurement(value: Double(usage.totalBytes) / 1_000_000, unit: .megabytes)
+        default:
+            measurement = Measurement(value: Double(usage.totalBytes) / 1_000_000_000, unit: .gigabytes)
+        }
+        return formatter.string(from: measurement)
     }
 
     private var rowDivider: some View {

@@ -108,17 +108,15 @@ struct EditSafeNoteView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button {
+                    // 改前是自定义 Image label：竖排工具栏下自定义 view 的项同样不显示
+                    Button("Cancel", systemImage: "xmark") {
                         dismiss()
-                    } label: {
-                        Image(systemName: "xmark")
-                            .foregroundColor(.blue)
-                            .frame(width: 28, height: 28)
                     }
                 }
 
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Save") {
+                    // 图标 + 标题齐全：竖排工具栏下只有标题的项不会显示
+                    Button("Save", systemImage: "checkmark") {
                         Task {
                             if let note = await viewModel.save() {
                                 savedNote = note

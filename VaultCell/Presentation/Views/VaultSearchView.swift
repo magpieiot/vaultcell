@@ -268,7 +268,7 @@ private extension VaultItemType {
     var displayName: String {
         switch self {
         case .password:
-            return AppLocale.string("Password")
+            return AppLocale.string("Login")
         case .pincode:
             return AppLocale.string("Pincode")
         case .bankcard:

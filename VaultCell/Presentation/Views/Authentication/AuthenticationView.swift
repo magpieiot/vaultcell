@@ -36,39 +36,51 @@ struct AuthenticationView: View {
         NavigationStack {
             AuthBackground()
                 .overlay {
-                    ScrollView {
-                        VStack(spacing: 0) {
-                            Spacer(minLength: 24)
+                    // GeometryReader 同步给出容器尺寸：首帧就按真实高度布局。
+                    // 用 @State + onAppear 会有首帧为 0 的问题，解锁页 Logo 会先跳一下。
+                    GeometryReader { proxy in
+                        ScrollView {
+                            VStack(spacing: 0) {
+                                Spacer(minLength: 24)
 
-                            AuthLogo(animate: true, relaySettled: launchRelay ? $relaySettled : nil)
+                                // 冷启动接力保留入场动画；锁定后解锁用静态 Logo，与快照遮罩无缝衔接
+                                AuthLogo(
+                                    animate: launchRelay,
+                                    relaySettled: launchRelay ? $relaySettled : nil,
+                                    relayCenterY: proxy.frame(in: .global).midY
+                                )
 
-                            Group {
-                                if let viewModel {
-                                    if viewModel.hasExistingVault {
-                                        UnlockView(viewModel: viewModel)
+                                Group {
+                                    if let viewModel {
+                                        if viewModel.hasExistingVault {
+                                            UnlockView(viewModel: viewModel)
+                                        } else {
+                                            CreateVaultView(viewModel: viewModel)
+                                        }
                                     } else {
-                                        CreateVaultView(viewModel: viewModel)
+                                        // 占位，避免首帧高度跳变
+                                        Color.clear.frame(height: 280)
                                     }
-                                } else {
-                                    // 占位，避免首帧高度跳变
-                                    Color.clear.frame(height: 280)
                                 }
-                            }
-                            // 接力姿态下表单区保持布局但不可见，归位后淡入
-                            .opacity(relaySettled ? 1 : 0)
-                            .allowsHitTesting(relaySettled)
+                                // 接力姿态下表单区保持布局但不可见，归位后淡入
+                                .opacity(relaySettled ? 1 : 0)
+                                .allowsHitTesting(relaySettled)
 
-                            Spacer(minLength: 24)
+                                Spacer(minLength: 24)
+                            }
+                            .padding(.horizontal, 28)
+                            .frame(maxWidth: .infinity)
+                            // minHeight 而非定高：容器很矮时（分屏等）表单仍可滚动，不被裁切
+                            .frame(minHeight: proxy.size.height)
                         }
-                        .padding(.horizontal, 28)
-                        .frame(maxWidth: .infinity)
-                        .frame(minHeight: UIScreen.main.bounds.height)
+                        .scrollDismissesKeyboard(.interactively)
                     }
-                    .scrollDismissesKeyboard(.interactively)
                 }
                 .toolbar(.hidden, for: .navigationBar)
         }
         .onAppear {
+            // 认证页已上屏：此时撤掉快照遮罩，旧页面不会再被拍到，认证表单也保持可交互
+            appState.liftPrivacyCover()
             if viewModel == nil {
                 viewModel = AuthenticationViewModel(appState: appState, toastCenter: toastCenter)
             }
@@ -97,12 +109,27 @@ struct AuthLogo: View {
     /// 冷启动接力绑定：非 nil 时 Logo 先以系统启动屏姿态（180pt、屏幕居中、无光晕与文字）
     /// 呈现，绑定翻转为 true 后归位，光晕与文字淡入；nil 时行为与原先一致
     var relaySettled: Binding<Bool>? = nil
+    /// 接力姿态下 Logo 要平移到的目标中心 y（所在容器在全局坐标下的垂直中心）。
+    /// 由外层实测传入；nil 时不施加偏移。不能用 UIScreen.main：多屏设备上它只返回其中一块。
+    var relayCenterY: CGFloat? = nil
+
+    /// 非动画模式直接可见：快照遮罩撤除时 Logo 不应再淡入一次
+    init(
+        animate: Bool,
+        relaySettled: Binding<Bool>? = nil,
+        relayCenterY: CGFloat? = nil
+    ) {
+        self.animate = animate
+        self.relaySettled = relaySettled
+        self.relayCenterY = relayCenterY
+        _appeared = State(initialValue: !animate)
+    }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var appeared: Bool = false
-    /// 接力模式下 Logo 布局中心的屏幕 y 坐标（用于计算平移到屏幕正中的偏移量）
-    /// 初值取约 0.3 屏高（认证页 Logo 的典型位置），避免首帧大跳变
-    @State private var logoMidY: CGFloat = UIScreen.main.bounds.height * 0.3
+    @State private var appeared: Bool
+    /// 接力模式下 Logo 布局中心的全局 y 坐标（用于计算平移到容器正中的偏移量）。
+    /// nil 表示尚未测量完成，此时不施加偏移。
+    @State private var logoMidY: CGFloat?
     @State private var relayScheduled: Bool = false
 
     /// 系统启动屏 LaunchIcon 的固有尺寸
@@ -113,6 +140,18 @@ struct AuthLogo: View {
     private var isRelaying: Bool {
         guard let relaySettled else { return false }
         return !relaySettled.wrappedValue
+    }
+
+    /// 接力姿态的平移量：把 Logo 从布局位置移到容器垂直中心。
+    /// 两侧几何都实测到位后才生效，避免用未初始化的值把 Logo 推出画面。
+    private var relayOffsetY: CGFloat {
+        guard isRelaying, let relayCenterY, let logoMidY else { return 0 }
+        return relayCenterY - logoMidY
+    }
+
+    /// 接力姿态下几何未就绪时先不显示，避免 Logo 先出现在错误位置再跳到正中
+    private var isRelayGeometryReady: Bool {
+        !isRelaying || (relayCenterY != nil && logoMidY != nil)
     }
 
     var body: some View {
@@ -138,8 +177,8 @@ struct AuthLogo: View {
                         .frame(width: 108, height: 108)
                         .clipShape(RoundedRectangle(cornerRadius: .radiusMd, style: .continuous))
                         .scaleEffect(isRelaying ? launchLogoSide / logoSide : (appeared ? 1.0 : 0.85))
-                        .opacity(appeared ? 1.0 : 0.0)
-                        .offset(y: isRelaying ? UIScreen.main.bounds.height / 2 - logoMidY : 0)
+                        .opacity(appeared && isRelayGeometryReady ? 1.0 : 0.0)
+                        .offset(y: relayOffsetY)
                 }
 
             VStack(spacing: .spaceSm) {

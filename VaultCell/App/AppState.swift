@@ -9,6 +9,18 @@ import SwiftUI
 import Combine
 import UIKit
 
+extension Notification.Name {
+    /// 隐私遮罩可以撤除：主界面或认证页已实际呈现，系统快照也已干净
+    static let vaultPrivacyCanLift = Notification.Name("VaultCell.privacyCanLift")
+}
+
+/// 锁定前的主界面位置：只保存在进程内存，不落盘。
+/// 自动锁定会销毁 MainTabView，解锁重建后据此回到原先的 Tab 与详情页。
+struct MainInterfaceSnapshot {
+    var tab: MainTab = .vault
+    var destination: VaultDestination?
+}
+
 /// 应用全局状态管理类
 /// 负责管理认证状态、锁定状态、密码库的创建/解锁/锁定等核心业务逻辑，
 /// 以及应用前后台切换时的自动锁定检测。
@@ -25,6 +37,9 @@ class AppState: ObservableObject, CloudSyncStatusReporting {
     
     /// 最后一次用户活动的时间，用于自动锁定超时计算
     @Published var lastActiveTime: Date?
+
+    /// 锁定前的主界面位置，由 MainTabView 随导航更新，解锁重建时恢复
+    @Published var interfaceSnapshot = MainInterfaceSnapshot()
     
     /// 应用目录，启动时从 bundle 的统一目录 JSON 加载到内存
     @Published var apps: [AppCatalogEntry] = []
@@ -34,6 +49,11 @@ class AppState: ObservableObject, CloudSyncStatusReporting {
 
     /// 最近一次同步回执的时间，供「同步与备份」页展示；不持久化，重启后为空。
     @Published private(set) var lastSyncDate: Date?
+
+    /// VaultCell 在用户 iCloud 中的估算占用；仅在用户主动查询后填充。
+    @Published private(set) var cloudStorageUsage: CloudStorageUsage?
+    @Published private(set) var cloudStorageUsageError: String?
+    @Published private(set) var isMeasuringCloudStorage = false
 
     /// 用户明确开启后才允许建立 CloudKit 连接。
     @Published private(set) var isCloudSyncEnabled =
@@ -79,6 +99,8 @@ class AppState: ObservableObject, CloudSyncStatusReporting {
 
     /// 仅在用户开启 iCloud 同步后创建；锁库时释放。
     private var cloudSyncService: CloudSyncService?
+    /// 占用查询是独立的只读查询，不复用同步引擎；延迟创建避免未开启同步时也构造容器。
+    private lazy var cloudStorageUsageService = CloudStorageUsageService()
     private var syncDebounceTask: Task<Void, Never>?
     private var syncObservers: [NSObjectProtocol] = []
 
@@ -148,6 +170,8 @@ class AppState: ObservableObject, CloudSyncStatusReporting {
     func syncAccountDidChange() {
         isCloudSyncEnabled = false
         cloudSyncService = nil
+        cloudStorageUsage = nil
+        cloudStorageUsageError = nil
         UserDefaults.standard.set(false, forKey: VaultKey.iCloudSyncEnabled)
         syncDidFail(CloudSyncError.iCloudUnavailable)
     }
@@ -167,6 +191,8 @@ class AppState: ObservableObject, CloudSyncStatusReporting {
         } else {
             isCloudSyncEnabled = false
             UserDefaults.standard.set(false, forKey: VaultKey.iCloudSyncEnabled)
+            cloudStorageUsage = nil
+            cloudStorageUsageError = nil
             syncDebounceTask?.cancel()
             await cloudSyncService?.stop()
             cloudSyncService = nil
@@ -236,6 +262,32 @@ class AppState: ObservableObject, CloudSyncStatusReporting {
         }
     }
 
+    /// 查询 VaultCell 在当前 iCloud 账户中的估算占用。
+    /// 用户未开启同步时不发起任何 CloudKit 查询。
+    func refreshCloudStorageUsage() async {
+        guard isCloudSyncEnabled else {
+            cloudStorageUsage = nil
+            cloudStorageUsageError = nil
+            isMeasuringCloudStorage = false
+            return
+        }
+        guard !isMeasuringCloudStorage else { return }
+
+        isMeasuringCloudStorage = true
+        cloudStorageUsageError = nil
+        defer { isMeasuringCloudStorage = false }
+
+        do {
+            let usage = try await cloudStorageUsageService.measure()
+            guard isCloudSyncEnabled else { return }
+            cloudStorageUsage = usage
+        } catch {
+            guard isCloudSyncEnabled else { return }
+            cloudStorageUsage = nil
+            cloudStorageUsageError = error.localizedDescription
+        }
+    }
+
     private func performCloudSync() async throws {
         guard !isLocked else { throw CloudSyncError.vaultLocked }
         let service: CloudSyncService
@@ -286,6 +338,7 @@ class AppState: ObservableObject, CloudSyncStatusReporting {
         isAuthenticated = true
         isLocked = false
         lastActiveTime = Date()
+        liftPrivacyCover()
         // 解锁后刷新系统侧的自动填充身份
         synchronizeAutoFillIdentities()
         if UserDefaults.standard.bool(forKey: VaultKey.pendingCloudRestoreDownload) {
@@ -490,6 +543,9 @@ class AppState: ObservableObject, CloudSyncStatusReporting {
     func lock() {
         lastActiveTime = Date()
         isLocked = true
+        shouldShowPrivacyOverlay = true
+        cloudStorageUsage = nil
+        cloudStorageUsageError = nil
         syncDebounceTask?.cancel()
         Task { [weak self] in
             await self?.cloudSyncService?.stop()
@@ -504,6 +560,8 @@ class AppState: ObservableObject, CloudSyncStatusReporting {
     func logout() {
         isAuthenticated = false
         isLocked = true
+        shouldShowPrivacyOverlay = true
+        interfaceSnapshot = MainInterfaceSnapshot()
         clearSensitiveData()
     }
     
@@ -546,17 +604,32 @@ class AppState: ObservableObject, CloudSyncStatusReporting {
     
     /// 是否正处于后台，用于区分"从后台恢复"与"应用内短暂非活跃"
     private var isInBackground = false
+
+    /// 进入后台时是否已锁定：已锁定时认证页本来就可见，回前台可立即撤遮罩
+    private var wasLockedWhenBackgrounded = false
     
+    /// 撤除隐私遮罩：SwiftUI 遮罩与窗口级快照遮罩一起撤。
+    /// 调用方必须确认屏幕上已是认证页或未锁定的主界面，不能再露出旧内容。
+    func liftPrivacyCover() {
+        shouldShowPrivacyOverlay = false
+        NotificationCenter.default.post(name: .vaultPrivacyCanLift, object: nil)
+    }
+
     /// 应用从后台恢复激活时的处理
     ///
     /// 检查是否需要自动锁定（根据超时间隔判断）。
     func handleAppBecameActive() {
+        let wasLocked = wasLockedWhenBackgrounded
         isInBackground = false
-        shouldShowPrivacyOverlay = false
         // 清除生物识别验证标志位——FaceID 弹窗引发的 .inactive → .active
         // 场景切换在此时完成，后续的 .inactive 可正常触发快照遮罩
         isPerformingBiometricAuth = false
         checkAutoLock()
+        // 先判锁再决定撤遮罩；本次回前台才锁定时，等认证页上屏后再撤，避免旧页面被拍到。
+        // 若进入后台前已锁定，则认证页本来就可见，可立即撤除，避免遮罩无人撤掉。
+        if !isLocked || wasLocked {
+            liftPrivacyCover()
+        }
         // 后台期间时钟照走，回到前台按当前时间重算冷却
         unlockCooldownRemaining = unlockThrottle.remainingCooldown
         startCooldownTicker()
@@ -611,7 +684,9 @@ class AppState: ObservableObject, CloudSyncStatusReporting {
     /// 记录当前时间作为最后一次活动时间。
     func handleAppEnteredBackground() {
         isInBackground = true
+        wasLockedWhenBackgrounded = isLocked
         lastActiveTime = Date()
+        shouldShowPrivacyOverlay = true
     }
     
     // MARK: - 私有方法

@@ -13,7 +13,9 @@ import UIKit
 struct SafeNoteDetailView: View {
     @StateObject private var viewModel: SafeNoteDetailViewModel
     @State private var isPresentingEditor: Bool = false
-    @State private var navigationBarWidth: CGFloat = 0
+    /// 详情页容器的实测宽度：既用于判断导航栏标题是否被截断，也用于决定图片网格列数。
+    /// 不使用 UIScreen.main：多屏设备上它只返回其中一块。
+    @State private var containerWidth: CGFloat = 0
     private let service: SafeNoteVaultService
 
     init(noteID: UUID, service: SafeNoteVaultService) {
@@ -50,9 +52,9 @@ struct SafeNoteDetailView: View {
         .background(
             GeometryReader { proxy in
                 Color.clear
-                    .onAppear { navigationBarWidth = proxy.size.width }
+                    .onAppear { containerWidth = proxy.size.width }
                     .onChange(of: proxy.size.width) { _, newWidth in
-                        navigationBarWidth = newWidth
+                        containerWidth = newWidth
                     }
             }
         )
@@ -61,7 +63,8 @@ struct SafeNoteDetailView: View {
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Edit") {
+                // 图标 + 标题齐全：竖排工具栏下只有标题的项不会显示
+                Button("Edit", systemImage: "pencil") {
                     isPresentingEditor = true
                 }
                 .disabled(viewModel.note == nil)
@@ -129,16 +132,17 @@ struct SafeNoteDetailView: View {
     }
 
     /// 判断标题在导航栏 inline 模式下是否会被截断。
-    /// 导航栏 inline 标题可用宽度约为屏幕宽度减去左右按钮区域（约 160pt），
+    /// 导航栏 inline 标题可用宽度约为容器宽度减去左右按钮区域（约 160pt），
     /// 通过 NSString.boundingRect 计算标题在 17pt 系统字体下的固有宽度进行比较。
     private func isTitleTruncated(_ title: String) -> Bool {
         guard !title.isEmpty else { return false }
 
         // 导航栏左右按钮约占用的宽度（返回按钮 + 编辑按钮 + 间距）
         let navigationBarReservedWidth: CGFloat = 160
-        let availableWidth = navigationBarWidth > 0
-            ? max(navigationBarWidth - navigationBarReservedWidth, 80)
-            : UIScreen.main.bounds.width - navigationBarReservedWidth
+        // 容器宽度尚未测到时先按"不截断"处理：宁可不显示正文标题，也不能用主屏宽度误判。
+        // 多屏设备上 UIScreen.main 只返回其中一块，误判会让标题在窄容器里被截断却不显示完整版。
+        guard containerWidth > 0 else { return false }
+        let availableWidth = max(containerWidth - navigationBarReservedWidth, 80)
 
         let attributes: [NSAttributedString.Key: Any] = [
             .font: UIFont.systemFont(ofSize: 17, weight: .semibold)
@@ -169,7 +173,7 @@ struct SafeNoteDetailView: View {
 
     private func imageGridSection(note: SafeNote) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            
+
             let sortedAssets = note.assets.sorted(by: { $0.sortOrder < $1.sortOrder })
             let columnCount = columnCount(for: sortedAssets.count)
 
@@ -194,16 +198,28 @@ struct SafeNoteDetailView: View {
         }
     }
 
-    /// 根据图片数量决定列数：
-    /// - 0~2 张：2 列
-    /// - 3 张：3 列
-    /// - 4 张及以上：4 列
+    /// 缩略图的理想边长：低于这个值图片太小看不清，高于它则列数不足、浪费宽度。
+    /// 取 100pt 是为了让 402pt 的紧凑 iPhone 在 4 张图时仍排 4 列，与改动前一致。
+    private static let thumbnailIdealSide: CGFloat = 100
+
+    /// 根据容器宽度与图片数量决定列数。
+    ///
+    /// 只取偶数列：折叠屏的折痕会把内容区一分为二，奇数列无法在折痕两侧对称排布，
+    /// 会出现"半张图骑在折痕上"。列数由容器实际宽度决定，不再只看图片数量——
+    /// 同样的 4 张图在 402pt 的 iPhone 上适合 2 列，在 890pt 的内屏上适合 6 列。
     private func columnCount(for imageCount: Int) -> Int {
-        switch imageCount {
-        case 0...2: return 2
-        case 3: return 3
-        default: return 4
-        }
+        guard imageCount > 0 else { return 2 }
+
+        // 宽度尚未测到时退回 2 列：偶数、保守，不会把图挤成一条。
+        guard containerWidth > 0 else { return 2 }
+
+        // 单张图的边长下限：图片很少时不要为了填满宽度而把图切得很碎
+        let maxColumnsByWidth = max(Int(containerWidth / Self.thumbnailIdealSide), 2)
+        // 列数不能超过图片数量（1 张图没必要排成 4 列）
+        let maxColumnsByCount = max(min(imageCount, maxColumnsByWidth), 2)
+        // 向下取偶
+        let even = maxColumnsByCount - (maxColumnsByCount % 2)
+        return max(even, 2)
     }
 }
 

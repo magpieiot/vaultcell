@@ -163,19 +163,14 @@ struct AddBankcardView: View {
     @ToolbarContentBuilder
     private var editToolbar: some ToolbarContent {
         ToolbarItem(placement: .navigationBarLeading) {
-            Button {
+            // 改前是自定义 Image label：竖排工具栏下自定义 view 的项不显示
+            Button("Cancel", systemImage: "xmark") {
                 dismiss()
-            } label: {
-                Image(systemName: "xmark")
-                    .frame(width: 28, height: 28)
             }
         }
         ToolbarItem(placement: .navigationBarTrailing) {
-            Button {
+            Button("Save", systemImage: "checkmark") {
                 Task { await save() }
-            } label: {
-                Image(systemName: "checkmark")
-                    .frame(width: 28, height: 28)
             }
             .disabled(!formModel.isEnabledNextButton || isSaving)
         }

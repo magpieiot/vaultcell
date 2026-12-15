@@ -33,6 +33,26 @@ final class CloudSyncRecords {
     static let metadataType = "VaultMetadata"
     static let deviceType = "VaultDevice"
 
+    /// 上传时记录的载荷字节数，供 iCloud 占用查询在不需要下载 CKAsset 的情况下统计。
+    static let storageByteCountKey = "storageByteCount"
+    static let payloadKey = "payload"
+    static let payloadAssetKey = "payloadAsset"
+    static let imageKey = "image"
+    static let thumbnailKey = "thumbnail"
+
+    /// 估算一条记录中内联字段占用的字节数；CKAsset 由调用方按文件大小另计。
+    static func estimatedInlineByteCount(of record: CKRecord) -> Int64 {
+        record.allKeys().reduce(Int64(0)) { total, key in
+            if let data = record[key] as? Data {
+                return total + Int64(data.count)
+            }
+            if let string = record[key] as? String {
+                return total + Int64(string.utf8.count)
+            }
+            return total
+        }
+    }
+
     private let encryptionService: EncryptionServiceProtocol
     private let fileStorage: EncryptedFileStorageProtocol
     private let localStore: SyncLocalStore
@@ -87,8 +107,9 @@ final class CloudSyncRecords {
         )
         setCommonFields(record: record, id: tombstone.itemID, kind: tombstone.itemKind, clock: clock)
         record["isTombstone"] = NSNumber(value: true)
-        record["payload"] = nil
-        record["payloadAsset"] = nil
+        record[Self.payloadKey] = nil
+        record[Self.payloadAssetKey] = nil
+        record[Self.storageByteCountKey] = NSNumber(value: 0)
         localStore.saveClock(clock, for: tombstone.itemID)
         return record
     }
@@ -111,8 +132,11 @@ final class CloudSyncRecords {
             record["keyVersion"] = NSNumber(value: 1)
             let imageAsset = try makeAsset(encryptedImage, prefix: "image")
             let thumbnailAsset = try makeAsset(encryptedThumbnail, prefix: "thumbnail")
-            record["image"] = imageAsset.0
-            record["thumbnail"] = thumbnailAsset.0
+            record[Self.imageKey] = imageAsset.0
+            record[Self.thumbnailKey] = thumbnailAsset.0
+            record[Self.storageByteCountKey] = NSNumber(
+                value: encryptedImage.count + encryptedThumbnail.count
+            )
             records.append(record)
             filesByRecord[record.recordID] = [imageAsset.1, thumbnailAsset.1]
         }
@@ -216,14 +240,15 @@ final class CloudSyncRecords {
         record["isTombstone"] = NSNumber(value: false)
         var temporaryFiles: [URL] = []
         if encryptedPayload.count <= SyncProtocolLimits.inlinePayloadMaxBytes {
-            record["payload"] = encryptedPayload
-            record["payloadAsset"] = nil
+            record[Self.payloadKey] = encryptedPayload
+            record[Self.payloadAssetKey] = nil
         } else {
             let asset = try makeAsset(encryptedPayload, prefix: "payload")
-            record["payload"] = nil
-            record["payloadAsset"] = asset.0
+            record[Self.payloadKey] = nil
+            record[Self.payloadAssetKey] = asset.0
             temporaryFiles.append(asset.1)
         }
+        record[Self.storageByteCountKey] = NSNumber(value: encryptedPayload.count)
         localStore.saveClock(clock, for: id)
         return CloudPreparedRecords(records: [record], temporaryFiles: temporaryFiles)
     }

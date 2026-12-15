@@ -6,9 +6,75 @@
 /// ------------------------------------------------------------------
 
 import SwiftUI
+import UIKit
+
+/// 窗口级快照保护：系统截屏先于 SwiftUI 动画，必须在 UIKit 生命周期里同步盖上不透明遮罩。
+/// 撤除时机由 AppState.liftPrivacyCover() 通知驱动，确保认证页或主界面已经上屏。
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    /// 每个活跃 scene 各盖一扇遮罩窗口：多屏设备上 App 可能同时占多块屏幕，
+    /// 只盖一扇会漏掉另一块。key 为 scene 的 ObjectIdentifier。
+    private var privacyWindows: [ObjectIdentifier: UIWindow] = [:]
+    private var liftObserver: NSObjectProtocol?
+
+    func application(
+        _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+    ) -> Bool {
+        liftObserver = NotificationCenter.default.addObserver(
+            forName: .vaultPrivacyCanLift, object: nil, queue: .main
+        ) { [weak self] _ in
+            self?.removePrivacyWindow()
+        }
+        return true
+    }
+
+    func applicationWillResignActive(_ application: UIApplication) {
+        installPrivacyWindow()
+    }
+
+    func applicationDidEnterBackground(_ application: UIApplication) {
+        installPrivacyWindow()
+    }
+
+    private func installPrivacyWindow() {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        // 优先盖非后台 scene；全部已在后台时仍要盖（系统此刻正在拍快照）
+        let targets = scenes.filter { $0.activationState != .background }
+        let covered = targets.isEmpty ? scenes : targets
+
+        for scene in covered {
+            let key = ObjectIdentifier(scene)
+            guard privacyWindows[key] == nil else { continue }
+
+            // 用 windowScene 构造：窗口自动铺满该 scene 所在的屏幕，
+            // 不能用 UIScreen.main —— 多屏设备上它只返回其中一块，App 跑在另一块时遮罩会盖空。
+            let window = UIWindow(windowScene: scene)
+            // 与 SwiftUI 遮罩、解锁页共用同一品牌视觉，回前台时画面不会从空白跳转
+            window.rootViewController = UIHostingController(rootView: PrivacyOverlayView())
+            window.rootViewController?.view.backgroundColor = .systemBackground
+            window.backgroundColor = .systemBackground
+            window.windowLevel = .alert
+            window.isHidden = false
+            privacyWindows[key] = window
+        }
+    }
+
+    private func removePrivacyWindow() {
+        for window in privacyWindows.values {
+            window.isHidden = true
+            window.rootViewController = nil
+        }
+        privacyWindows.removeAll()
+    }
+
+    deinit {
+        if let liftObserver { NotificationCenter.default.removeObserver(liftObserver) }
+    }
+}
 
 @main
 struct VaultCellApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var appState = AppState()
     @StateObject private var languageManager = AppLanguageManager.shared
     /// 全局唯一的 Toast 中心：提升到 WindowGroup 根级，引导 / 解锁 / 主界面共用
@@ -113,13 +179,13 @@ struct MainEntranceView: View {
                     }
                     .transition(.opacity)
                 } else {
-                    MainTabView()
+                    MainTabView(restoredSnapshot: appState.interfaceSnapshot)
                 }
             } else {
                 AuthenticationView(launchRelay: launchRelay != nil, onRelayFinished: finishLaunchRelay)
             }
         }
-        // 快照保护：App 进入非活跃状态时覆盖半透明遮罩，防止后台快照泄露敏感信息
+        // 快照保护：App 进入非活跃状态时覆盖不透明遮罩，防止后台快照泄露敏感信息
         .overlay(alignment: .center) {
             if appState.shouldShowPrivacyOverlay {
                 PrivacyOverlayView()
@@ -151,7 +217,6 @@ struct MainEntranceView: View {
                 AppLocale.string("VaultCell shows a site icon by requesting apple-touch-icon.png or favicon.ico directly from that site. That request reveals your IP address and the site you are visiting. Built-in icons for common apps send no request, and you can turn this off anytime in Settings."
                 ))
         }
-        .animation(.easeInOut(duration: 0.2), value: appState.shouldShowPrivacyOverlay)
     }
 
     /// 接力完成回调：欢迎接力（1#）落盘一次性标记，并消耗接力状态防止后续页面重复触发

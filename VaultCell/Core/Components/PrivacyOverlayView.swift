@@ -10,29 +10,36 @@ import SwiftUI
 /// 快照保护遮罩视图
 ///
 /// 当 App 切入后台时，系统会截取当前界面的快照用于 App Switcher。
-/// 此遮罩覆盖毛玻璃模糊层 + 品牌 Logo，防止敏感信息在快照中泄露。
-/// 仅在 `AppState.shouldShowPrivacyOverlay` 为 `true` 时显示。
+/// 此遮罩用不透明背景完全盖住敏感内容，并复用解锁页的品牌视觉与布局位置，
+/// 使遮罩撤除后 Logo 保持原位、只让解锁表单出现，避免画面跳变。
+/// 不添加任何过渡动画：淡出会重新暴露下层内容。
 struct PrivacyOverlayView: View {
     var body: some View {
-        ZStack {
-            // 毛玻璃模糊遮罩，使下方敏感内容无法辨认
-            Rectangle()
-                .fill(.ultraThinMaterial)
-                .ignoresSafeArea()
-                .overlay(Color.black.opacity(0.3))
+        Color(.systemBackground)
+            .ignoresSafeArea()
+            .overlay {
+                // GeometryReader 同步给出容器尺寸：首帧就按真实高度布局，不会先塌再撑开。
+                // 不使用 UIScreen.main：多屏设备上它只返回其中一块，按它撑高会在另一块上露底。
+                GeometryReader { proxy in
+                    ScrollView {
+                        VStack(spacing: 0) {
+                            Spacer(minLength: 24)
 
-            // 品牌视觉：锁盾图标 + App 名称
-            VStack(spacing: 16) {
-                Image(systemName: "lock.shield.fill")
-                    .font(.system(size: 56))
-                    .foregroundStyle(.white.opacity(0.85))
+                            AuthLogo(animate: false)
 
-                Text("VaultCell")
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(.white.opacity(0.7))
+                            // 与 AuthenticationView 首帧占位同高，保证品牌视觉垂直位置一致
+                            Color.clear
+                                .frame(height: 280)
+
+                            Spacer(minLength: 24)
+                        }
+                        .padding(.horizontal, 28)
+                        .frame(maxWidth: .infinity)
+                        // minHeight 而非定高：容器很矮时（iPad 分屏等）内容仍可滚动，不被裁切
+                        .frame(minHeight: proxy.size.height)
+                    }
+                }
             }
-        }
-        .transition(.opacity)
-        .accessibilityHidden(true)
+            .accessibilityHidden(true)
     }
 }

@@ -26,7 +26,7 @@ struct TrashItem: Identifiable {
 
         var displayName: String {
             switch self {
-            case .password: return AppLocale.string("Password")
+            case .password: return AppLocale.string("Login")
             case .pincode: return AppLocale.string("Pincode")
             case .bankcard: return AppLocale.string("BankCard")
             case .safeNote: return AppLocale.string("Security notes")
@@ -69,7 +69,8 @@ struct TrashView: View {
             .toolbar {
                 if !trashItems.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("Empty Trash") {
+                        // 图标 + 标题齐全：竖排工具栏下只有标题的项不会显示
+                        Button("Empty Trash", systemImage: "trash") {
                             showingClearConfirmation = true
                         }
                         .foregroundColor(.red)

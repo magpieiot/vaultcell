@@ -46,7 +46,8 @@ struct LanguagePickerView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
+                    // 图标 + 标题齐全：竖排工具栏下只有标题的项不会显示
+                    Button("Done", systemImage: "checkmark") { dismiss() }
                 }
             }
         }

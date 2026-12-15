@@ -16,6 +16,7 @@
 		061523BDBF8D0DFEE420D1A6 /* KeychainAccess in Frameworks */ = {isa = PBXBuildFile; productRef = FCC150B27FCB9BC3465FFB3D /* KeychainAccess */; };
 		0E62E879E719B0174001BED5 /* PasswordStrengthAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B406FAA08E6610D689B59EF1 /* PasswordStrengthAnalyzer.swift */; };
 		0E9A5F577ED49C11342E8141 /* OAuthProviderConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 119DAD4043D598CC9660EEDB /* OAuthProviderConfig.swift */; };
+		0EB783071689AB2895914DF0 /* CloudStorageUsageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04421FA626D824A8F48872A5 /* CloudStorageUsageService.swift */; };
 		101C8F733AA07F33067A242A /* BankcardRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A418B7DB34DFFE73311559C /* BankcardRepository.swift */; };
 		118A758919C324A97EEDD251 /* Colors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D77DC50782F05582E2761DC /* Colors.swift */; };
 		11D2120CDA3FD6C811D58F68 /* SyncProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5F8BEC91CCAD651C69C278D /* SyncProtocol.swift */; };
@@ -66,6 +67,7 @@
 		43BE5025CF93DC5CEC968BCB /* VaultWriteSemantics.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5F595E5E82F8A7AC9E54F28 /* VaultWriteSemantics.swift */; };
 		441430E4A64B963A17FDA80E /* TOTPCodeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6DA0729B0648632ADBD94CF /* TOTPCodeView.swift */; };
 		448C94B3FE09A931C0E97554 /* Styles.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE8D0F24D0D0813ABA430A6D /* Styles.swift */; };
+		44B746294D1A13719E5F8329 /* CloudStorageUsage.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF86A293D480CB1E5871A12A /* CloudStorageUsage.swift */; };
 		49372C1A5B88510FF5FE415D /* AddPasswordMoreDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25EC0C7258820E9CD44C74F9 /* AddPasswordMoreDetailView.swift */; };
 		4B9962F3760EBED39299DAF7 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 90FA3B421C9A3CAB402BAFC2 /* Localizable.xcstrings */; };
 		4BC456CC88DD8420AB01D428 /* VaultCellApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B77CA6D5AEC600C208308A4E /* VaultCellApp.swift */; };
@@ -102,6 +104,7 @@
 		75386840EF269A04824991D8 /* AddBankcardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63A053ABB226D34576DD34EA /* AddBankcardView.swift */; };
 		760D971E5C7FB9EE34473F9E /* Colors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D77DC50782F05582E2761DC /* Colors.swift */; };
 		765B20D6927F0C597867DEA1 /* BackupPasswordViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DEF7464D73BC9A5E3EE5435 /* BackupPasswordViews.swift */; };
+		7825F24220008D6C1E42C9A9 /* CloudStorageUsage.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF86A293D480CB1E5871A12A /* CloudStorageUsage.swift */; };
 		78DEFFCA9DCEAF4D5524350E /* ToolsGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = 132E35D463024B9ECBB4C36C /* ToolsGrid.swift */; };
 		798A5CE48630AAD3204CCAF0 /* SafeNoteVaultService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8286921DC0021309499FECC0 /* SafeNoteVaultService.swift */; };
 		7A4F336B7B1875759BA030A7 /* PasswordCategoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A790569EABA74764C798710 /* PasswordCategoryTests.swift */; };
@@ -168,6 +171,7 @@
 		C27D7DE6E257634BE76C5374 /* VaultBackupService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 685348B6703CA1142B63045C /* VaultBackupService.swift */; };
 		C2AF648D40BB28E686374E80 /* EditSafeNoteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DBD3D4C1C7DC5CE337BA07E /* EditSafeNoteView.swift */; };
 		C3D872102EA8E5E400EF332A /* AuthenticationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CE4FA406E65DE381C820A77 /* AuthenticationView.swift */; };
+		C4C807D944A9E92B51DB01FD /* CloudStorageUsageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAC3297B612CB48F82258C7E /* CloudStorageUsageTests.swift */; };
 		C6C92FE2567C830589D063A5 /* CDPincodeEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3393C8DC257D269679D36067 /* CDPincodeEntry.swift */; };
 		C870F25CC8E0582203DF94CA /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A198D0CEBAFD8494F20A11B /* Constants.swift */; };
 		C8D0AE091F21B172C16FF384 /* BankcardEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF22C5A3F4D03318CE1C926 /* BankcardEntry.swift */; };
@@ -253,6 +257,7 @@
 /* Begin PBXFileReference section */
 		014EA827722AB99E74EB3716 /* VaultCell_v3.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = VaultCell_v3.xcdatamodel; sourceTree = "<group>"; };
 		03EB7A00B2A57EF86447CDC3 /* PincodeFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PincodeFormView.swift; sourceTree = "<group>"; };
+		04421FA626D824A8F48872A5 /* CloudStorageUsageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudStorageUsageService.swift; sourceTree = "<group>"; };
 		0699B2340666A577A19E2F18 /* KeychainUnlockThrottleStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainUnlockThrottleStore.swift; sourceTree = "<group>"; };
 		0A2EB17349173DAA5D1D4F69 /* AutoFillCoreDataModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoFillCoreDataModel.swift; sourceTree = "<group>"; };
 		0A790569EABA74764C798710 /* PasswordCategoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordCategoryTests.swift; sourceTree = "<group>"; };
@@ -393,7 +398,7 @@
 		AC5DD0CDF0BACE31D13EC174 /* LetterTile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LetterTile.swift; sourceTree = "<group>"; };
 		ACB1276F653A5F8A6C008D3E /* AutoFillDomainMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoFillDomainMatcher.swift; sourceTree = "<group>"; };
 		AD4D2D278B4F69CC1B8B7874 /* VaultCellTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = VaultCellTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		AD6941B7830A4D1A2C063CF2 /* VaultCell.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VaultCell.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AD6941B7830A4D1A2C063CF2 /* VaultCell.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = VaultCell.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		ADFA533053942FE4759A5FAC /* TwoFactorTypeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwoFactorTypeTests.swift; sourceTree = "<group>"; };
 		AF2C0796FC7A2566CD30675D /* PasswordDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordDetailView.swift; sourceTree = "<group>"; };
 		AFFF636873DFE99111764B2E /* SmartTagManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartTagManager.swift; sourceTree = "<group>"; };
@@ -404,6 +409,7 @@
 		B64686852C565EF4E35B5566 /* IdentityUsageAuditService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentityUsageAuditService.swift; sourceTree = "<group>"; };
 		B77CA6D5AEC600C208308A4E /* VaultCellApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultCellApp.swift; sourceTree = "<group>"; };
 		BA5DEE78CFA049BA60A62D0F /* IdentityReviewComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentityReviewComponents.swift; sourceTree = "<group>"; };
+		BAC3297B612CB48F82258C7E /* CloudStorageUsageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudStorageUsageTests.swift; sourceTree = "<group>"; };
 		BBF22C5A3F4D03318CE1C926 /* BankcardEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BankcardEntry.swift; sourceTree = "<group>"; };
 		BDD4DCF78F1EA4211BF1E01C /* PasswordGeneratorSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordGeneratorSheet.swift; sourceTree = "<group>"; };
 		C1DB92C96C3FD4D92F1029D3 /* TagRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagRepository.swift; sourceTree = "<group>"; };
@@ -440,6 +446,7 @@
 		EE24A74861AF44BE94A40370 /* FlowLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowLayout.swift; sourceTree = "<group>"; };
 		EE8D0F24D0D0813ABA430A6D /* Styles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Styles.swift; sourceTree = "<group>"; };
 		EEEBF263FFD7C3647C9421F3 /* VaultImportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultImportService.swift; sourceTree = "<group>"; };
+		EF86A293D480CB1E5871A12A /* CloudStorageUsage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudStorageUsage.swift; sourceTree = "<group>"; };
 		EFF6E7FFC131D2BD18B47D05 /* VaultCell_v5.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = VaultCell_v5.xcdatamodel; sourceTree = "<group>"; };
 		F0DC4095678EC0307ED260E4 /* UIDevice+Model.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIDevice+Model.swift"; sourceTree = "<group>"; };
 		F0E15485A7B05348A73AB4C8 /* AuthenticationViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthenticationViewModel.swift; sourceTree = "<group>"; };
@@ -510,6 +517,8 @@
 		107B49836D30B49F40E26479 /* Sync */ = {
 			isa = PBXGroup;
 			children = (
+				EF86A293D480CB1E5871A12A /* CloudStorageUsage.swift */,
+				04421FA626D824A8F48872A5 /* CloudStorageUsageService.swift */,
 				98215B12401B2812C76E167C /* CloudSyncError.swift */,
 				C7B11133C2C34BBF42C90222 /* CloudSyncRecords.swift */,
 				65E662606866C18EC265D34F /* CloudSyncService.swift */,
@@ -797,6 +806,7 @@
 		AEF79D63DEE65B64D5A2EDDA /* VaultCellTests */ = {
 			isa = PBXGroup;
 			children = (
+				BAC3297B612CB48F82258C7E /* CloudStorageUsageTests.swift */,
 				9C10CC360B15FC39397DEC6E /* IconPipelineTests.swift */,
 				5537AFEABAA7F5E7F21ED9AA /* IdentityUsageAuditServiceTests.swift */,
 				0A790569EABA74764C798710 /* PasswordCategoryTests.swift */,
@@ -1180,6 +1190,8 @@
 				CB7DD1D207FA4C87281A67E6 /* CategoryRepository.swift in Sources */,
 				5C56B2ADF00BF048110B0058 /* ChangeMasterPasswordView.swift in Sources */,
 				9E157595C7400C9B31D2D1E4 /* ChromeCSVImporter.swift in Sources */,
+				7825F24220008D6C1E42C9A9 /* CloudStorageUsage.swift in Sources */,
+				0EB783071689AB2895914DF0 /* CloudStorageUsageService.swift in Sources */,
 				A8DC94F8952F2A6C2FAC6800 /* CloudSyncError.swift in Sources */,
 				83EE0262F7FF81875E295C2E /* CloudSyncRecords.swift in Sources */,
 				A6A6C1066ECC29F4E428027C /* CloudSyncService.swift in Sources */,
@@ -1336,6 +1348,8 @@
 				2FF4B0CB784F884C56E5DEAE /* AppLanguage.swift in Sources */,
 				CC15B9D9B5BE028BA036D423 /* AppLocale.swift in Sources */,
 				51C5DE66B1938C7F250CC4AE /* Bundle+Language.swift in Sources */,
+				44B746294D1A13719E5F8329 /* CloudStorageUsage.swift in Sources */,
+				C4C807D944A9E92B51DB01FD /* CloudStorageUsageTests.swift in Sources */,
 				118A758919C324A97EEDD251 /* Colors.swift in Sources */,
 				FDA9EAA14432F64BB6F0C05D /* Constants.swift in Sources */,
 				2AA34B5E8DE2231710ABCF03 /* DomainKey.swift in Sources */,
@@ -1379,7 +1393,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1397,8 +1411,9 @@
 			buildSettings = {
 				APP_GROUP_ID = com.magpie.vaultcell.shared;
 				CODE_SIGN_ENTITLEMENTS = AutoFillProvider/AutoFillProvider.entitlements;
+				CURRENT_PROJECT_VERSION = 2651;
 				INFOPLIST_FILE = AutoFillProvider/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1408,10 +1423,6 @@
 				PRODUCT_NAME = AutoFillProvider;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-				SUPPORTS_MACCATALYST = NO;
-				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
-				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -1426,11 +1437,10 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = VaultCell/VaultCell.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 2648;
 				ICLOUD_CONTAINER_ID = iCloud.com.magpie.vaultcell;
 				INFOPLIST_FILE = VaultCell/Resources/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1440,7 +1450,7 @@
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
-				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
@@ -1453,8 +1463,9 @@
 			buildSettings = {
 				APP_GROUP_ID = com.magpie.vaultcell.shared;
 				CODE_SIGN_ENTITLEMENTS = AutoFillProvider/AutoFillProvider.entitlements;
+				CURRENT_PROJECT_VERSION = 2651;
 				INFOPLIST_FILE = AutoFillProvider/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1464,10 +1475,6 @@
 				PRODUCT_NAME = AutoFillProvider;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-				SUPPORTS_MACCATALYST = NO;
-				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
-				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -1477,7 +1484,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1525,7 +1532,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2648;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = YOUR_TEAM_ID;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -1539,7 +1546,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MARKETING_VERSION = 1.0.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
@@ -1560,11 +1567,10 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = VaultCell/VaultCell.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 2648;
 				ICLOUD_CONTAINER_ID = iCloud.com.magpie.vaultcell;
 				INFOPLIST_FILE = VaultCell/Resources/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1574,7 +1580,7 @@
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
-				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -1618,7 +1624,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2648;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = YOUR_TEAM_ID;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -1638,7 +1644,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MARKETING_VERSION = 1.0.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;

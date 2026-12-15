@@ -315,17 +315,18 @@ struct AddCategorySheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Cancel") { dismiss() }
+                    // 图标 + 标题齐全：竖排工具栏下只有标题的项不会显示
+                    Button("Cancel", systemImage: "xmark") { dismiss() }
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(action: save) {
-                        if isSaving {
-                            ProgressView()
-                        } else {
-                            Text("Save").bold()
-                        }
+                    // 保存中换成 ProgressView：此时该项没有图标与标题，竖排下会暂时消失，
+                    // 属可接受行为（保存是瞬时状态），不为此保留自定义 label
+                    if isSaving {
+                        ProgressView()
+                    } else {
+                        Button("Save", systemImage: "checkmark") { save() }
+                            .disabled(!canSave)
                     }
-                    .disabled(!canSave)
                 }
             }
         }

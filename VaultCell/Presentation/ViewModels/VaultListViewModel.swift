@@ -39,7 +39,8 @@ final class VaultListViewModel: ObservableObject {
 
     init(
         vaultListService: VaultListServiceProtocol = VaultListService(),
-        referenceData: ReferenceDataService
+        referenceData: ReferenceDataService,
+        restoredDestination: VaultDestination? = nil
     ) {
         self.vaultListService = vaultListService
         self.referenceData = referenceData
@@ -52,6 +53,10 @@ final class VaultListViewModel: ObservableObject {
         Task {
             await referenceData.reloadAll()
             await loadItems()
+            // 数据就绪后再恢复详情路由，避免先推入占位页；期间用户若已自行导航则不覆盖
+            if selectedDestination == nil, let restoredDestination {
+                selectedDestination = restoredDestination
+            }
         }
 
         // Credential Exchange 导入完成后刷新列表（系统以 UserActivity 拉起 App，

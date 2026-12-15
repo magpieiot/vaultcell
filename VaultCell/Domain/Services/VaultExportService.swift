@@ -103,7 +103,7 @@ enum VaultExportItemType: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .password: return AppLocale.string("Password")
+        case .password: return AppLocale.string("Login")
         case .pincode: return AppLocale.string("Pincode")
         case .bankcard: return AppLocale.string("BankCard")
         case .wifi: return AppLocale.string("Wi-Fi")

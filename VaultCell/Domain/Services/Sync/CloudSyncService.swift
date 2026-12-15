@@ -581,6 +581,9 @@ actor CloudSyncService: CKSyncEngineDelegate {
         record["kdfIterations"] = NSNumber(value: material.kdfIterations)
         record["wrapAlgorithm"] = material.wrapAlgorithm
         record["revision"] = NSNumber(value: material.revision)
+        record[CloudSyncRecords.storageByteCountKey] = NSNumber(
+            value: CloudSyncRecords.estimatedInlineByteCount(of: record)
+        )
         return CloudPreparedRecords(records: [record], temporaryFiles: [])
     }
 
@@ -595,6 +598,9 @@ actor CloudSyncService: CKSyncEngineDelegate {
         record["keyVersion"] = NSNumber(value: 1)
         record["status"] = "active"
         record["updatedAt"] = Date()
+        record[CloudSyncRecords.storageByteCountKey] = NSNumber(
+            value: CloudSyncRecords.estimatedInlineByteCount(of: record)
+        )
         return CloudPreparedRecords(records: [record], temporaryFiles: [])
     }
 

@@ -49,10 +49,9 @@ struct BankcardDetailView: View {
         .toolbar {
             /// 编辑按钮
             ToolbarItem(placement: .navigationBarTrailing) {
-                Button {
+                // 图标 + 标题齐全：竖排工具栏下只有标题的项不会显示
+                Button("Edit", systemImage: "pencil") {
                     showingEditSheet = true
-                } label: {
-                    Text("Edit")
                 }
             }
         }

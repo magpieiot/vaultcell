@@ -17,7 +17,7 @@ enum VaultListFilter: String, CaseIterable, Identifiable {
         case .all:
             return "All"
         case .password:
-            return "Password"
+            return "Login"
         case .pincode:
             return "Pincode"
         case .bankcard:
@@ -150,7 +150,10 @@ struct VaultListView: View {
             NavigationLink {
                 VaultSearchView(listViewModel: viewModel)
             } label: {
-                Image(systemName: "magnifyingglass")
+                // 改前是裸 Image：竖排工具栏下自定义 view 的项不显示。
+                // Label 同时给图标和标题，三种形态（竖排 / 横排 / 溢出菜单）都能显示。
+                // 横排时系统优先用图标，外观与改前一致。
+                Label("Search", systemImage: "magnifyingglass")
                     .font(.headline)
             }
         }
@@ -568,7 +571,7 @@ struct VaultItemRow: View {
     private var typeLabel: String {
         switch item.type {
         case .password:
-            return "Login"
+            return AppLocale.string("Login")
         case .pincode:
             return "Pincode"
         case .bankcard:

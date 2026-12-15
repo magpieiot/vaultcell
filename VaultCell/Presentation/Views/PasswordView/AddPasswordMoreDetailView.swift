@@ -54,11 +54,10 @@ struct AddPasswordMoreDetailView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button{
+                    // 图标 + 标题齐全：竖排工具栏下只有标题的项不会显示
+                    Button("Save", systemImage: "checkmark") {
                         // 保存密码
                         savePassword()
-                    } label: {
-                        Text("Save")
                     }
                     .buttonStyle(.borderedProminent)
                     .disabled(isSaving)

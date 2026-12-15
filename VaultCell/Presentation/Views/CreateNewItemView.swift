@@ -60,7 +60,7 @@ struct CreateNewItemView: View {
     var body: some View {
         VStack {
             Picker("", selection: $selectedPasswordType) {
-                Text(PasswordType.login.title)
+                Text("Login")
                     .tag(PasswordType.login)
                 Text(PasswordType.pin.title)
                     .tag(PasswordType.pin)
@@ -112,67 +112,62 @@ struct CreateNewItemView: View {
         }
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
-                Button {
+                // 改前是自定义 Image label：竖排工具栏下自定义 view 的项不显示
+                Button("Cancel", systemImage: "xmark") {
                     dismiss()
-                } label: {
-                    Image(systemName: "xmark")
-                        .foregroundColor(.blue)
-                        .frame(width: 28, height: 28)
                 }
             }
             // TODO: 合并详情页：用户名 + 密码均非空才可进入更多详情
             ToolbarItem(placement: .navigationBarTrailing) {
-                Button {
-                    Task {
-                        switch selectedPasswordType {
-                        case .login:
-                            showNextPage = true
-                            break
-                        case .pin:
-                            // Title 与 Pincode 为必填项，未填写时不允许保存
-                            guard pincodeFormModel.isEnabledNextButton else { return }
-                            let entry = pincodeFormModel.buildDraftEntry()
-                            do {
-                                let repo = PincodeRepository()
-                                try await repo.save(entry)
-                                TagStore.addTags(entry.tags ?? [])
-                                await viewModel.loadItems()
-                                await MainActor.run { dismiss() }
-                            } catch {
-                                print("Failed to save pincode: \(error)")
-                            }
-                            break
-                        case .card:
-                            // 银行名称与卡号为必填项，未填写时不允许保存
-                            guard bankcardFormModel.isEnabledNextButton else { return }
-                            let entry = bankcardFormModel.buildDraftEntry()
-                            do {
-                                let repo = BankcardRepository()
-                                try await repo.save(entry)
-                                await viewModel.loadItems()
-                                await MainActor.run { dismiss() }
-                            } catch {
-                                print("Failed to save bankcard: \(error)")
-                            }
+                // 改前用 switch 拼 label：竖排工具栏下自定义 view 的项不显示。
+                // 两个分支都改成「图标 + 标题」的标准 Button，行为与原来一致。
+                if selectedPasswordType == .login {
+                    Button("Continue", systemImage: "arrow.right") {
+                        showNextPage = true
+                    }
+                    .buttonStyle(.borderedProminent)
+                    // login 页合并详情后：用户名 + 密码均非空才可进入更多详情
+                    .disabled(!isSaveEnabled)
+                } else {
+                    Button("Save", systemImage: "checkmark") {
+                        Task {
+                            switch selectedPasswordType {
+                            case .pin:
+                                // Title 与 Pincode 为必填项，未填写时不允许保存
+                                guard pincodeFormModel.isEnabledNextButton else { return }
+                                let entry = pincodeFormModel.buildDraftEntry()
+                                do {
+                                    let repo = PincodeRepository()
+                                    try await repo.save(entry)
+                                    TagStore.addTags(entry.tags ?? [])
+                                    await viewModel.loadItems()
+                                    await MainActor.run { dismiss() }
+                                } catch {
+                                    print("Failed to save pincode: \(error)")
+                                }
+                            case .card:
+                                // 银行名称与卡号为必填项，未填写时不允许保存
+                                guard bankcardFormModel.isEnabledNextButton else { return }
+                                let entry = bankcardFormModel.buildDraftEntry()
+                                do {
+                                    let repo = BankcardRepository()
+                                    try await repo.save(entry)
+                                    TagStore.addTags(entry.tags ?? [])
+                                    await viewModel.loadItems()
+                                    await MainActor.run { dismiss() }
+                                } catch {
+                                    print("Failed to save bankcard: \(error)")
+                                }
 
-                        default:
-                            break
+                            default:
+                                break
+                            }
                         }
                     }
-                } label: {
-                    switch selectedPasswordType {
-                    case .login:
-                        Image(systemName: "arrow.right")
-                            .foregroundColor(.white)
-                            .frame(width: 28, height: 28)
-                    case .pin, .card, .wifi:
-                        Text("Save")
-                    }
+                    .buttonStyle(.borderedProminent)
+                    // pin 页：Title 与 Pincode 均为必填项，任一为空则不可保存
+                    .disabled(!isSaveEnabled)
                 }
-                .buttonStyle(.borderedProminent)
-                // login 页合并详情后：用户名 + 密码均非空才可进入更多详情
-                // pin 页：Title 与 Pincode 均为必填项，任一为空则不可保存
-                .disabled(!isSaveEnabled)
             }
         }
     }

@@ -2,13 +2,16 @@ name: VaultCell
 options:
   bundleIdPrefix: com.magpie.vaultcell
   deploymentTarget:
-    iOS: "17.0"
+    iOS: "18.0"
   xcodeVersion: "15.0"
   generateEmptyDirectories: true
   groupSortPosition: top
   developmentLanguage: en
   # 每次 generate 后自动校验必需 entitlement，防止被静默覆盖后"设置里看不到 VaultCell"
-  postGenCommand: bash Scripts/verify-entitlements.sh
+  # 第二个命令修复 xcodegen 2.43 的固有缺陷：sources 与 resources 同时覆盖 VaultCell/Resources 时，
+  # 同一个 PBXGroup 会被挂到根 group 和 VaultCell group 两处，Xcode 拒绝打开工程
+  # （报错 "The reference 'Resources' is a member of more than one group"）。
+  postGenCommand: bash Scripts/verify-entitlements.sh && python3 Scripts/dedupe-pbxproj-groups.py
 
 configs:
   Debug: debug
@@ -17,7 +20,10 @@ configs:
 settings:
   base:
     MARKETING_VERSION: "1.0.0"
-    CURRENT_PROJECT_VERSION: "1"
+    # ⚠️ 构建号必须在这里声明：此前 2648 只写在 pbxproj 里，`xcodegen generate` 会把它
+    # 抹掉并回落到 "1"，导致 App Store Connect 拒收（构建号倒退）。
+    # 每次发版前手动递增，或改用 agvtool 统一管理。
+    CURRENT_PROJECT_VERSION: "2648"
     SWIFT_VERSION: "5.8"
     DEVELOPMENT_TEAM: YOUR_TEAM_ID
     CODE_SIGN_STYLE: Automatic
@@ -76,9 +82,17 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         TARGETED_DEVICE_FAMILY: "1,2"
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: "YES"
-        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+        IPHONEOS_DEPLOYMENT_TARGET: "18.0"
         SWIFT_EMIT_LOC_STRINGS: "YES"
         CODE_SIGN_ENTITLEMENTS: VaultCell/VaultCell.entitlements
+        # ⚠️ 必须在此声明：App Store 分类此前只写在 pbxproj 里，`xcodegen generate` 会抹掉它，
+        # 导致主 App 丢失「工具」分类。
+        INFOPLIST_KEY_LSApplicationCategoryType: "public.app-category.utilities"
+        # ⚠️ 必须在此声明：否则会回落到 Xcode 默认值（Mac Catalyst / XR 变体可能被意外启用），
+        # 与「仅 iPhone / iPad」的定位不符。
+        SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
+        SUPPORTS_MACCATALYST: "NO"
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: "NO"
       configs:
         Debug:
           SWIFT_OPTIMIZATION_LEVEL: "-Onone"
@@ -136,6 +150,8 @@ targets:
       # 解锁失败限流的纯策略（仅 Foundation，无 Keychain / UIKit）
       - path: VaultCell/Domain/Services/UnlockThrottleService.swift
       - path: VaultCell/Domain/Services/Sync/SyncProtocol.swift
+      # iCloud 占用统计的纯计算逻辑（不依赖 CloudKit，可脱离 host app 编译）
+      - path: VaultCell/Domain/Services/Sync/CloudStorageUsage.swift
       - path: Shared/VaultWriteSemantics.swift
       - path: Shared/VaultCoreDataStoreConfiguration.swift
       # 文案解析：模型层（PasswordEntry / TwoFactorConfig / 审计服务）改用 AppLocale，
@@ -147,7 +163,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.magpie.vaultcell.tests
-        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+        IPHONEOS_DEPLOYMENT_TARGET: "18.0"
         SWIFT_EMIT_LOC_STRINGS: "NO"
 
   AutoFillProvider:
@@ -175,7 +191,7 @@ targets:
         APP_GROUP_ID: com.magpie.vaultcell.shared
         PRODUCT_NAME: AutoFillProvider
         TARGETED_DEVICE_FAMILY: "1,2"
-        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+        IPHONEOS_DEPLOYMENT_TARGET: "18.0"
         SKIP_INSTALL: "YES"
         CODE_SIGN_ENTITLEMENTS: AutoFillProvider/AutoFillProvider.entitlements
       configs:

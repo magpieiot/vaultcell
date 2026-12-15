@@ -69,7 +69,8 @@ struct ResetVaultVerifyView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Cancel") {
+                    // 图标 + 标题齐全：竖排工具栏下只有标题的项不会显示
+                    Button("Cancel", systemImage: "xmark") {
                         dismiss()
                     }
                 }

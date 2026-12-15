@@ -56,12 +56,15 @@ struct MainTabView: View {
     @State private var isPresentingNoteEditor: Bool = false
     @State private var isTabBarHidden: Bool = false
 
-    init() {
+    init(restoredSnapshot: MainInterfaceSnapshot = MainInterfaceSnapshot()) {
         let referenceData = ReferenceDataService()
         self._referenceData = StateObject(wrappedValue: referenceData)
         self._vaultListViewModel = StateObject(
-            wrappedValue: VaultListViewModel(referenceData: referenceData)
+            wrappedValue: VaultListViewModel(
+                referenceData: referenceData,
+                restoredDestination: restoredSnapshot.destination)
         )
+        self._activeTab = State(initialValue: restoredSnapshot.tab)
     }
 
     var body: some View {
@@ -146,6 +149,13 @@ struct MainTabView: View {
                 }
             }
         }
+        // 记录当前位置：锁定会销毁本视图，解锁重建后由 AppState 快照恢复
+        .onChange(of: activeTab) { _, tab in
+            appState.interfaceSnapshot.tab = tab
+        }
+        .onChange(of: vaultListViewModel.selectedDestination) { _, destination in
+            appState.interfaceSnapshot.destination = destination
+        }
         .environmentObject(appState)
         .environmentObject(toastCenter)
         .environmentObject(vaultListViewModel)
@@ -166,6 +176,11 @@ struct CustomTabBar: View {
     @Binding var activeTab: MainTab
     let onAddTap: () -> Void
     @EnvironmentObject private var languageManager: AppLanguageManager
+
+    /// 胶囊的最大宽度。tabButton 用了 maxWidth: .infinity，不设上限时胶囊会拉满容器：
+    /// iPad 横屏 1194pt、Duo 内屏横置 890pt 下会变成一条极宽的细条，四个图标散在两端。
+    /// 420pt 约等于紧凑 iPhone 上的自然宽度，常规宽度下保持这个观感并居中。
+    private let maxCapsuleWidth: CGFloat = 420
 
     var body: some View {
         HStack(spacing: 12) {
@@ -200,6 +215,7 @@ struct CustomTabBar: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
+        .frame(maxWidth: maxCapsuleWidth)
         .background(
             // Liquid Glass 浮动容器
             Capsule()
