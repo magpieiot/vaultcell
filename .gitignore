@@ -41,6 +41,8 @@ Thumbs.db
 .compile
 spm-packages/
 .taste-skill-vendor/
+# xcode-build-server 的本机配置（含绝对路径，不入库）
+buildServer.json
 
 # AI / 编辑器私有目录（保留 rules.md 供团队共享）
 .codebuddy/*
