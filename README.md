@@ -256,7 +256,7 @@ VaultCell/
 | Testing | Swift Testing (`@Suite`, `@Test`, `#expect`) |
 | Localization | String Catalogs (`.xcstrings`) + runtime language override |
 | Minimum OS | iOS / iPadOS 18.0 |
-| Version | 1.0.0 (build 2648) |
+| Version | 1.0.0 (build 2651) |
 
 ---
 

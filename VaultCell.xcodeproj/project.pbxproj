@@ -398,7 +398,7 @@
 		AC5DD0CDF0BACE31D13EC174 /* LetterTile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LetterTile.swift; sourceTree = "<group>"; };
 		ACB1276F653A5F8A6C008D3E /* AutoFillDomainMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoFillDomainMatcher.swift; sourceTree = "<group>"; };
 		AD4D2D278B4F69CC1B8B7874 /* VaultCellTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = VaultCellTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		AD6941B7830A4D1A2C063CF2 /* VaultCell.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = VaultCell.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AD6941B7830A4D1A2C063CF2 /* VaultCell.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VaultCell.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		ADFA533053942FE4759A5FAC /* TwoFactorTypeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwoFactorTypeTests.swift; sourceTree = "<group>"; };
 		AF2C0796FC7A2566CD30675D /* PasswordDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordDetailView.swift; sourceTree = "<group>"; };
 		AFFF636873DFE99111764B2E /* SmartTagManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartTagManager.swift; sourceTree = "<group>"; };
@@ -1437,6 +1437,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = VaultCell/VaultCell.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 2651;
 				ICLOUD_CONTAINER_ID = iCloud.com.magpie.vaultcell;
 				INFOPLIST_FILE = VaultCell/Resources/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
@@ -1532,7 +1533,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2648;
+				CURRENT_PROJECT_VERSION = 2651;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = YOUR_TEAM_ID;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -1567,6 +1568,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = VaultCell/VaultCell.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 2651;
 				ICLOUD_CONTAINER_ID = iCloud.com.magpie.vaultcell;
 				INFOPLIST_FILE = VaultCell/Resources/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
@@ -1624,7 +1626,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2648;
+				CURRENT_PROJECT_VERSION = 2651;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = YOUR_TEAM_ID;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;

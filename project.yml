@@ -23,7 +23,7 @@ settings:
     # ⚠️ 构建号必须在这里声明：此前 2648 只写在 pbxproj 里，`xcodegen generate` 会把它
     # 抹掉并回落到 "1"，导致 App Store Connect 拒收（构建号倒退）。
     # 每次发版前手动递增，或改用 agvtool 统一管理。
-    CURRENT_PROJECT_VERSION: "2648"
+    CURRENT_PROJECT_VERSION: "2651"
     SWIFT_VERSION: "5.8"
     DEVELOPMENT_TEAM: YOUR_TEAM_ID
     CODE_SIGN_STYLE: Automatic

@@ -256,7 +256,7 @@ VaultCell/
 | 测试 | Swift Testing（`@Suite`、`@Test`、`#expect`） |
 | 本地化 | String Catalogs（`.xcstrings`）+ 运行时语言覆盖 |
 | 最低系统 | iOS / iPadOS 18.0 |
-| 版本 | 1.0.0（构建号 2648） |
+| 版本 | 1.0.0（构建号 2651） |
 
 ---
 
