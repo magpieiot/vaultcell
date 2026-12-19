@@ -48,6 +48,8 @@ class AuthenticationViewModel: ObservableObject {
     private let toastCenter: ToastCenter
     
     var biometricType: BiometricType {
+        // 设置里关闭"生物识别解锁"后，解锁页不再显示 Face ID / Touch ID 按钮
+        guard UserDefaults.isBiometricEnabled else { return .none }
         switch BiometricService.shared.biometricType {
         case .none:
             return .none

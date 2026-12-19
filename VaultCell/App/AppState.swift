@@ -514,6 +514,11 @@ class AppState: ObservableObject, CloudSyncStatusReporting {
         // 冷却期内同样不放行：否则冻住主密码输入后仍可改走生物识别
         try throwIfUnlockThrottled()
 
+        // 用户已在设置里关闭生物识别解锁：即使入口被绕过也不放行
+        guard UserDefaults.isBiometricEnabled else {
+            throw NSError(domain: "VaultCell", code: -1, userInfo: [NSLocalizedDescriptionKey: "Biometric unlock is disabled"])
+        }
+
         // 检查生物识别是否可用
         guard BiometricService.shared.isBiometricAvailable else {
             throw NSError(domain: "VaultCell", code: -1, userInfo: [NSLocalizedDescriptionKey: "Biometric authentication unavailable"])
