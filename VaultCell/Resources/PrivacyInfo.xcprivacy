@@ -9,8 +9,10 @@
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array/>
 	<!--
-		Required Reason API：UserDefaults（读写 App 自身可见的偏好设置，如自动锁定间隔、
-		远程图标抓取开关）。缓存清理刻意不读取文件时间戳，因此不申报 FileTimestamp。
+		Required Reason API：UserDefaults 有两类用途——
+		CA92.1：仅 App 自身可见的偏好设置（自动锁定间隔、远程图标抓取开关等），走 UserDefaults.standard；
+		1C8F.1：与 AutoFill 扩展共享的数据（应用内语言、扩展保存凭据时间戳），走 App Group 的 UserDefaults(suiteName:)。
+		缓存清理刻意不读取文件时间戳，因此不申报 FileTimestamp。
 	-->
 	<key>NSPrivacyAccessedAPITypes</key>
 	<array>
@@ -20,6 +22,7 @@
 			<key>NSPrivacyAccessedAPITypeReasons</key>
 			<array>
 				<string>CA92.1</string>
+				<string>1C8F.1</string>
 			</array>
 		</dict>
 	</array>

@@ -13,7 +13,8 @@
 		当前仅用到 Required Reason API 中的 UserDefaults：
 		读主 App 写入的应用内语言（ExtensionLanguage.swift）与
 		写「扩展已保存凭据」时间戳供主 App 消费（AutoFillCredentialStore.swift），
-		两者都通过 App Group 的 UserDefaults(suiteName:) 完成，理由码 CA92.1。
+		两者都通过 App Group 的 UserDefaults(suiteName:) 完成，属于同组 App / 扩展间共享，
+		理由码为 1C8F.1。扩展不读写自身的 UserDefaults.standard，因此不申报 CA92.1。
 	-->
 	<key>NSPrivacyAccessedAPITypes</key>
 	<array>
@@ -22,7 +23,7 @@
 			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
 			<key>NSPrivacyAccessedAPITypeReasons</key>
 			<array>
-				<string>CA92.1</string>
+				<string>1C8F.1</string>
 			</array>
 		</dict>
 	</array>
