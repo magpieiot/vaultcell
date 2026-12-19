@@ -28,20 +28,24 @@ enum AppStore {
 /// 下面的线上地址只决定文档页底部是否多出一个"线上版本"入口。
 /// App Store Connect 的隐私政策 URL 填 `privacyPolicyURL` 同一地址。
 ///
-/// 官网（www.magpieai.app）尚未上线前，线上文档托管在 GitHub Pages：
-/// 仓库 magpieiot/vaultcell_web（main 分支根目录），必须保持 public。
+/// 线上文档以正式域名 vaultcell.app 为准。旧 GitHub Pages 地址
+/// （magpieiot.github.io/vaultcell_web）会 301 跳到 http:// 明文，
+/// 2026-12-19 起不再使用。
 enum Legal {
     /// 隐私政策线上地址
     static let privacyPolicyURL: URL? =
-        URL(string: "https://magpieiot.github.io/vaultcell_web/privacy.html")
+        URL(string: "https://vaultcell.app/privacy.html")
     /// 服务条款线上地址
     static let termsOfServiceURL: URL? =
-        URL(string: "https://magpieiot.github.io/vaultcell_web/terms.html")
-    /// 在线帮助中心地址（官网就绪前留空，App 内帮助页已自足）
+        URL(string: "https://vaultcell.app/terms.html")
+    /// 在线帮助中心地址（App 内帮助页已自足）
     static let helpCenterURL: URL? = nil
 
     /// 支持邮箱：同时用于 App 内"Email support"入口与审核备注联系人
-    static let supportEmail = "magpieiot@gmail.com"
+    /// 2026-12-19 从 magpieiot@gmail.com 改为正式域名邮箱。
+    /// 注意：此入口当前对所有地区显示；若恢复"EEA/UK 仅 FAQ 无邮件"的
+    /// 零数据姿态，需在 LegalDocumentView.footerView 按 storefront 隐藏它。
+    static let supportEmail = "support@vaultcell.app"
 
     /// 支持邮箱可点击时才有值（未配置 / 仍是占位文案时不显示任何 mailto 入口）
     static var supportEmailURL: URL? {
